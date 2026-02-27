@@ -242,3 +242,33 @@ For detailed information, see the `agents/` directory:
 - **[agents/rules/](agents/rules/)** - Modular engineering rules
 - **[agents/commands.md](agents/commands.md)** - Complete command reference
 - **[agents/knowledge-base.md](agents/knowledge-base.md)** - Domain knowledge and business rules
+
+## Cursor Cloud specific instructions
+
+### Services overview
+
+| Service | Required | How to start | Port |
+|---------|----------|--------------|------|
+| PostgreSQL | Yes | `sudo docker compose up -d` in `packages/prisma/` | 5450 |
+| Next.js web app | Yes | `yarn dev` from repo root | 3000 |
+| Redis | Only for API v2 | `sudo docker compose up -d` in `apps/api/v2/` | 6379 |
+| API v1 | Optional | `yarn dev:api` | 3003 |
+| API v2 (NestJS) | Optional | Needs Redis first | 5555 |
+
+### Starting the dev environment
+
+1. Start Docker daemon: `sudo dockerd &>/tmp/dockerd.log &` (wait ~3s)
+2. Start PostgreSQL: `sudo docker compose up -d` in `packages/prisma/`
+3. Create DB if needed: `sudo docker exec prisma-postgres-1 psql -U postgres -c "CREATE DATABASE calendso;" 2>/dev/null || true`
+4. Run migrations: `yarn db-deploy`
+5. Seed (first time): `yarn db-seed`
+6. Start web: `yarn dev` (uses Turbopack, port 3000)
+
+### Gotchas
+
+- The Docker Compose in `packages/prisma/` creates a `cal-saml` database by default, but the app needs `calendso`. You must create it manually on first run.
+- The `yarn dx` command runs the full setup (db-up + db-deploy + db-seed + dev) but it uses `docker compose` without `sudo`, which may fail in the cloud environment. Prefer running the steps individually with `sudo docker compose`.
+- Seeded test user: `pro@example.com` / password: `pro` (role: PRO user with event types pre-configured).
+- Lint uses Biome (not ESLint): `npx biome check .` or `yarn lint`.
+- Unit tests: `TZ=UTC yarn test` (vitest). Tests must run with `TZ=UTC`.
+- Commands reference: see `agents/commands.md` for the full list.
